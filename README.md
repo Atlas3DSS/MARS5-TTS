@@ -1,3 +1,35 @@
+# Atlas3DSS/MARS5-TTS (Fork of Camb-ai/MARS5-TTS)
+
+## What We Cannot Say
+
+- `certifies_zero_unknowns: false`
+- **Fork provenance & audit boundary:** This repository is a GitHub fork of [`Camb-ai/MARS5-TTS`](https://github.com/Camb-ai/MARS5-TTS) (`master` branch) anchored at upstream commit `695d315c2a17abe984ce20a13fb849d551069b65` (2024-06-24). All non-README code/assets match upstream commit `695d315c2a17abe984ce20a13fb849d551069b65` (`0` non-README code commits ahead of `695d315c2a17abe984ce20a13fb849d551069b65`); the sole Atlas3DSS addition is this README-only epistemic header. Atlas3DSS authored none of the upstream model, inference code, Dockerfile, or Cog wrapper and has not executed, audited, benchmarked, or reproduced upstream inference, audio quality, prosody, speaker cloning, or hardware claims on any GPU or CPU.
+- **Upstream drift:** Upstream `Camb-ai/MARS5-TTS` (`master`) has moved 20 commits past `695d315c2a17abe984ce20a13fb849d551069b65` (to `84697c8673d6277d329381acfd796114b02d531f`, 2024-08-01), including `v0.4` AR checkpoint paths (`ar-3000000`), Dockerfile relocation, dependency updates, and demo link updates absent from this fork.
+- **Unverified model, quality, and hardware claims:** This repository contains no test suite, CI workflow, training code, training-data manifest, or evaluation benchmark results (upstream's own roadmap lists memory/speed profiling and speech dataset benchmarks as unfinished). Parameter counts (`~750M` AR, `~450M` NAR), the `>= 20GB` GPU VRAM requirement, `"optimal results"` near 6s reference audio, and deep-vs-shallow clone quality are unverified by Atlas3DSS.
+- **External artifacts, dependencies, and container posture:** No model weights are stored in this repo or under `Atlas3DSS/MARS5-TTS` Releases; runtime code downloads third-party artifacts over the network (`Camb-ai/MARS5-TTS` `v0.3` GitHub Releases in `hubconf.py`, `CAMB-AI/MARS5-TTS` and `charactr/vocos-encodec-24khz` from Hugging Face plus Meta `EncodecModel` in `inference.py`, and `catbox.moe` uploads in `cog/predict.py`). External URL availability (including the June 2024 ngrok demo link `https://179c54d254f7.ngrok.app/`), compatibility with current Python/PyTorch/NumPy releases (`requirements.txt` is unpinned), non-English behavior, and container security (`Dockerfile` generates an unencrypted SSH key with `StrictHostKeyChecking no` and `ForwardAgent yes`) are unverified by Atlas3DSS and carry no Atlas3DSS warranty.
+
+## What We Can Falsify
+
+| Claim | Binary Kill Condition | Status |
+|---|---|---|
+| All non-README files in `Atlas3DSS/MARS5-TTS` (`master`) match upstream `Camb-ai/MARS5-TTS` commit `695d315c2a17abe984ce20a13fb849d551069b65`. | `git diff 695d315c2a17abe984ce20a13fb849d551069b65 HEAD -- ':(exclude)README.md'` outputs any diff. | not yet falsified |
+| Upstream README (`Model Details`) statement that checkpoints are hosted under "the releases tab of this github repo" holds for this fork. | `Atlas3DSS/MARS5-TTS` Releases returns `0` releases while `hubconf.py:11-15` hardcodes `Camb-ai/MARS5-TTS/releases/download/v0.3/...`. | falsified |
+| Upstream README (`Or Use Docker`) command `docker build -t mars5ttsimage ./docker` builds from a checkout of this fork. | No `./docker` directory exists in commit `695d315c2a17abe984ce20a13fb849d551069b65` (`Dockerfile` is at repo root and clones upstream `Camb-ai/MARS5-TTS.git`). | falsified |
+| Upstream README (`Quickstart`) command `pip install --upgrade torch torchaudio librosa vocos encodec safetensors` lists all unconditional top-level imports of `inference.py`. | `mars5/minbpe/regex.py:12` and `mars5/minbpe/codebook.py:8` unconditionally execute `import regex as re` (omitted from Quickstart), and `inference.py:21` unconditionally imports `huggingface_hub` (omitted from Quickstart and `requirements.txt`). | falsified |
+| Calling `Mars5TTS.tts(text, wav, ref_transcript=None, cfg=InferenceConfig(deep_clone=False))` runs shallow clone without `ref_transcript` (`Quickstart`; `inference.py:189`). | `inference.py:213` unconditionally concatenates `ref_transcript` with a string literal (`+ ref_transcript`) before checking `if not cfg.deep_clone:` (`inference.py:231`), raising `TypeError` when `ref_transcript` is `None`. | falsified |
+| End-to-end English synthesis via `hubconf.py` (`v0.3`) or `Mars5TTS.from_pretrained("CAMB-AI/MARS5-TTS")` completes within 20 GB GPU VRAM and matches stated `~750M`/`~450M` parameter counts. | Fresh-environment GPU execution fails checkpoint download/load, OOMs within 20 GB VRAM, errors during `tts()`, or yields parameter counts outside the stated figures. | untested |
+
+## What We Cannot Falsify
+
+- **Fork retention scope:** Retaining this historical snapshot of `Camb-ai/MARS5-TTS` (`695d315c2a17abe984ce20a13fb849d551069b65`) as a reference fork without syncing upstream's subsequent commits or patching upstream source code is an Atlas3DSS archival decision, carrying zero weight in empirical or formal verdicts.
+- **Licensing commitment:** Upstream code and documentation are distributed under GNU AGPL-3.0 (`LICENSE`), with alternative licensing directed to `Camb-ai` (`help@camb.ai`); license choice is a legal/normative commitment rather than an empirical claim.
+- **Subjective prosody and voice quality preferences:** Whether synthesized audio sounds expressive, natural, or suitable for sports commentary, anime, or dubbing is a subjective human value judgment unless bound to a pre-registered listening protocol.
+- **Epistemic header format:** Prepending this 3-part header while preserving upstream documentation verbatim below is an Atlas3DSS disclosure policy with zero weight inside empirical or formal verdicts.
+
+---
+
+> **Upstream Documentation (Verbatim from [`Camb-ai/MARS5-TTS`](https://github.com/Camb-ai/MARS5-TTS) at commit `695d315c2a17abe984ce20a13fb849d551069b65`):**
+
 # MARS5: A novel speech model for insane prosody
 <div id="top" align="center">
 
